@@ -5,17 +5,25 @@ import TermsAndConditions from "../../src/components/TermsAndConditions";
 import userEvent from '@testing-library/user-event'
 
 describe('TermsAndConditions', () => {
+    const renderComponent = () => {
+        const {container} = render(<TermsAndConditions/>)
+        return {
+            heading: screen.getByRole('heading'),
+            checkbox: screen.getByRole('checkbox'),
+            button: screen.getByRole('button'),
+            container
+        }
+    }
+
+
     it('should  render with correct text and initial state', () => {
-        render(<TermsAndConditions/>)
-        const heading = screen.getByRole('heading')
+        const {heading, checkbox, button} = renderComponent()
         expect(heading).toBeInTheDocument()
         expect(heading).toHaveTextContent(/terms & conditions/i)
 
-        const checkbox = screen.getByRole('checkbox')
         expect(checkbox).toBeInTheDocument()
         expect(checkbox).not.toBeChecked()
 
-        const button = screen.getByRole('button')
         expect(button).toBeInTheDocument()
         expect(button).toBeDisabled()
         expect(button).toHaveTextContent(/submit/i)
@@ -23,17 +31,13 @@ describe('TermsAndConditions', () => {
 
 
     it('should  ebable the button when the checkbox is checked', async () => {
-        render(<TermsAndConditions/>)
+        const {checkbox, button} = renderComponent()
 
         const user = userEvent.setup()
 
-        const checkBox = screen.getByRole('checkbox')
+        await user.click(checkbox)
 
-        const button = screen.getByRole('button')
-
-        await user.click(checkBox)
-
-        expect(checkBox).toBeChecked()
+        expect(checkbox).toBeChecked()
         expect(button).toBeEnabled()
     });
 })
